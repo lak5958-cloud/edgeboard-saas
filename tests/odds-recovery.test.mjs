@@ -68,3 +68,26 @@ test('owner pulls can run off-hours within the shared budget and Eastern slate',
  const automatic=new Date('2026-11-04T22:00Z');
  assert.equal((await budgetedOddsRefresh('test',get,reserve,env,automatic,{slateEnd})).code,'monthly-budget');
 });
+test('explicit owner override bypasses app caps once while recording shared usage',async()=>{
+ const {budgetedOddsRefresh,easternSlateEnd}=await import('../lib/refresh.mjs');
+ const now=new Date('2026-11-30T20:30Z'),reservations=[];
+ const get=async url=>url.endsWith('/usage')?{data:{rateLimits:{'per-month':{'current-entities':10,'max-entities':2500}}}}:{data:[event]};
+ const reserve=async(scope,max)=>{reservations.push([scope,max]);return scope==='override'||max===10000;};
+ const env={SPORTSGAMEODDS_REFRESH_HOURS_ET:'17',SPORTSGAMEODDS_DAILY_REFRESH_CAP:'8',SPORTSGAMEODDS_DAILY_REQUEST_CAP:'20'};
+ assert.equal((await budgetedOddsRefresh('test',get,reserve,env,now,{manual:true,overrideDailyLimit:true,slateEnd:easternSlateEnd(now)})).status,'ok');
+ assert.deepEqual(reservations,[['override',1],['slot',10000],['manual',10000],['pull',10000],['request',10000]]);
+ assert.equal((await budgetedOddsRefresh('test',get,async()=>false,env,now,{manual:true,overrideDailyLimit:true})).code,'override-used');
+});
+test('override never bypasses monthly quota or applies to scheduled requests',async()=>{
+ const {budgetedOddsRefresh,easternSlateEnd}=await import('../lib/refresh.mjs');
+ const now=new Date('2026-11-30T20:30Z'),get=async url=>{assert(url.endsWith('/usage'));return {data:{rateLimits:{'per-month':{'current-entities':2500,'max-entities':2500}}}};};
+ assert.equal((await budgetedOddsRefresh('test',get,async()=>true,{},now,{manual:true,overrideDailyLimit:true,slateEnd:easternSlateEnd(now)})).code,'monthly-budget');
+ assert.equal((await budgetedOddsRefresh('test',()=>assert.fail(),()=>assert.fail(),{SPORTSGAMEODDS_REFRESH_HOURS_ET:'17'},now,{overrideDailyLimit:true})).code,'scheduled-odds');
+});
+test('one-time override bounds provider pages across a standard-line fallback',async()=>{
+ const {budgetedOddsRefresh,easternSlateEnd}=await import('../lib/refresh.mjs');
+ const now=new Date('2026-11-30T20:30Z');let pages=0;
+ const get=async url=>url.endsWith('/usage')?{data:{rateLimits:{'per-month':{'current-entities':0,'max-entities':2500}}}}:{data:[event],nextCursor:String(++pages)};
+ const result=await budgetedOddsRefresh('test',get,async()=>true,{SPORTSGAMEODDS_DAILY_REQUEST_CAP:'20'},now,{manual:true,overrideDailyLimit:true,slateEnd:easternSlateEnd(now)});
+ assert.equal(pages,12);assert.equal(result.code,'daily-budget');
+});
