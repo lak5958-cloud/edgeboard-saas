@@ -80,7 +80,7 @@ export default async function handler(req,res){try{
   const report=await snapshot('daily-picks.json',{}),readiness=report.slateReadiness;
   return json(res,200,readiness?{checkedAt:readiness.checkedAt,today:readiness.today,tomorrow:readiness.tomorrow,rows:readiness.rows.filter(r=>r.league===league&&r.book===book),stale:Date.now()-Date.parse(readiness.checkedAt)>20*60000}:{checkedAt:null,rows:[]});
  }
- if(route==='picks'){const league=url.searchParams.get('league')||'NBA';if(!['NBA','NFL'].includes(league))throw new AppError(400,'Choose NBA or NFL.');const report=await snapshot('daily-picks.json',{});return json(res,200,publicDailyPicks(report,league,new Date(),url.searchParams.get('book')||'draftkings'));}
+ if(route==='picks'){const league=url.searchParams.get('league')||'NBA';if(!['NBA','NFL'].includes(league))throw new AppError(400,'Choose NBA or NFL.');const report=await snapshot('daily-picks.json',{});return json(res,200,publicDailyPicks(report,league,new Date(),url.searchParams.get('book')||'draftkings',{includeDefensive:url.searchParams.get('includeDefensive')}));}
  const access=await accessFor(req,res);
  if(route==='fantasy/forecasts'){
   if(!access.user)throw new AppError(401,'Sign in to save and review fantasy forecasts.');

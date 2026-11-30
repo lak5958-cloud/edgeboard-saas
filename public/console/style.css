@@ -138,3 +138,19 @@
 .mlOpponentHistory .mlChips{gap:6px}
 .mlOpponentHistory .mlChip{font-size:12px}
 @media(max-width:640px){.mlOpponentHistory{padding:13px}.mlOpponentCards{grid-template-columns:1fr 1fr;gap:8px}.mlOpponentCard{padding:10px}.mlOpponentCard strong{font-size:22px}.mlOpponentCards>:last-child{grid-column:1/-1}}
+
+/* Optional detail stays near the workspace without pushing its controls away. */
+#matchupLab>summary{padding:18px 22px;cursor:pointer;font-size:17px;font-weight:650;list-style-position:inside;color:#e9f4f1}
+#matchupLab>summary span{font-size:14px;font-weight:400;color:#a1b5bb;margin-left:12px}
+#matchupLab:not([open]){padding:0}
+.modelTools>summary{cursor:pointer;font-weight:650;font-size:15px;color:#dce9e5}
+.defenseToggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;line-height:1.35;min-height:44px;margin:10px 0 14px;color:#e3eee9;text-transform:none;letter-spacing:0}
+.defenseToggle[hidden]{display:none}
+.defenseToggle small{display:block;color:#a5b7b5;font-size:13px;margin-top:3px}
+.defenseToggle input{appearance:none;flex:0 0 40px;width:40px;height:24px;min-height:24px;min-width:40px;border:1px solid #6a8179;border-radius:999px;background:#344b43;position:relative;margin:0;padding:0;cursor:pointer}
+.defenseToggle input::before{content:'';position:absolute;width:18px;height:18px;left:2px;top:2px;border-radius:50%;background:white;transition:transform .15s}
+.defenseToggle input:checked{background:#21785d}
+.defenseToggle input:checked::before{transform:translateX(16px)}
+.defenseToggle input:focus-visible{outline:3px solid #7cb4ff;outline-offset:3px}
+@media(max-width:620px){#matchupLab>summary span{display:block;margin:5px 0 0}.marketTabs{gap:6px}.marketTabs button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.defenseToggle input::before{transition:none}}

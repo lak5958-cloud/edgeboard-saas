@@ -1,3 +1,4 @@
+import {showPlayerMarket,readDefensePreference,saveDefensePreference} from '../market-visibility.mjs';
 import {modelLabView,replayView} from './model-lab-view.mjs';
 import {replayCandidates} from './research-candidates.mjs';
 import {frozenAuditView} from './frozen-audit-view.mjs';
@@ -29,6 +30,7 @@ let evaluationLoadError='';
 let dataRevision=0,picksPreviouslyActive=false,preserveSelection=false,workspaceVersion=null,workspaceKey='',workspaceBusy=false,loadSerial=0;
 let outsideStatus={},showArchivedOutside=false,chooseMatchup=false,matchupNotice='';
 let evidenceLoadError="", refreshRunning=false,ownerAllowed=false;
+let includeDefensive=readDefensePreference(()=>window.localStorage),visibilityProfiles=new Map();
 let league='NBA',game='',kindWanted='Player Prop',subject='',stat='',period='',side='',book='draftkings',selectedLine=null,focusPanel='research',activeQuotes=[];
 const $=s=>document.getElementById(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
@@ -42,7 +44,8 @@ const marketLabel=q=>q.kind==='Moneyline'?`${q.side.toUpperCase()} MONEYLINE`:q.
 const selectedGame=()=>data.games.find(g=>g.league===league&&g.game===game);
 function parseCsv(input){let row=[],field='',quoted=false,rows=[];for(let i=0;i<input.length;i++){const c=input[i];if(c==='"'){if(quoted&&input[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(field);field='';}else if((c==='\r'||c==='\n')&&!quoted){if(c==='\r'&&input[i+1]==='\n')i++;row.push(field);if(row.some(Boolean))rows.push(row);row=[];field='';}else field+=c;}if(field||row.length){row.push(field);rows.push(row);}return rows.length?rows.slice(1).map(r=>Object.fromEntries(rows[0].map((h,i)=>[h,r[i]||'']))):[];}
 function selectValues(id,values,preferred){const el=$(id);el.replaceChildren();if(!values.length){if(preserveSelection&&preferred){el.append(new Option(preferred+' · no longer quoted',preferred));el.value=preferred;return preferred;}el.append(new Option('Not available',''));return '';}for(const v of values)el.append(new Option(v,v));if(preserveSelection&&preferred&&!values.includes(preferred)){el.append(new Option(preferred+' · no longer quoted',preferred));el.value=preferred;return preferred;}const choose=values.includes(preferred)?preferred:values[0];el.value=choose;return choose;}
-function dataset(){return Array.isArray(data.quotes)?data.quotes:[];}
+const visibilityKey=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
+function dataset(){return (Array.isArray(data.quotes)?data.quotes:[]).filter(q=>showPlayerMarket(q,visibilityProfiles.get(q.league+'|'+visibilityKey(q.player)),includeDefensive));}
 function gamesInLeague(){return data.games.filter(g=>g.league===league);}
 function gameQuotes(){return dataset().filter(q=>q.league===league&&q.game===game);}
 function hasCurrent(q){const target=data.games.find(g=>g.league===q.league&&g.game===q.game);return quoteStatus(q,target,new Date(),75).ok;}
@@ -81,7 +84,7 @@ async function load(force=false){const id=++loadSerial,eventID=selectedGame()?.e
    $('marketJumpStatus').classList.add('hidden');
   }
   // Publish all browser state together only after both paged collections agree on the version.
-  data={...d,oddsStatus:result.oddsStatus};game=result.scope.game||'';dataRevision++;notes=result.notes||[];experts=result.experts||[];outsideStatus=result.outsideStatus||{};evidence=result.records;playerRecordsFor=evidenceIndex(evidence);playerHistory=result.playerHistory||{};rosters=result.rosters||[];statSync=result.statSync||{};context={...result.context,rosters};historicalReport=result.historicalReport||{};modelReport=result.modelReport||{};evidenceLoadError='';evaluationLoadError='';historicalLoadError='';workspaceVersion=result.version;workspaceKey=JSON.stringify([league,result.scope.eventID||game]);
+  data={...d,oddsStatus:result.oddsStatus};game=result.scope.game||'';dataRevision++;notes=result.notes||[];experts=result.experts||[];outsideStatus=result.outsideStatus||{};evidence=result.records;playerRecordsFor=evidenceIndex(evidence);playerHistory=result.playerHistory||{};rosters=result.rosters||[];visibilityProfiles=new Map(rosters.map(p=>[p.league+'|'+visibilityKey(p.subject),p]));statSync=result.statSync||{};context={...result.context,rosters};historicalReport=result.historicalReport||{};modelReport=result.modelReport||{};evidenceLoadError='';evaluationLoadError='';historicalLoadError='';workspaceVersion=result.version;workspaceKey=JSON.stringify([league,result.scope.eventID||game]);
   preserveSelection=keepSelection&&!result.matchupRemoved&&workspaceKey===key;try{evaluationView.render();$('picksValidation').innerHTML=renderValidationProgress(modelReport,evaluationLoadError);render();}finally{preserveSelection=false;}
   $('syncStatus').textContent='Live updates on · loaded '+new Date().toLocaleTimeString();$('refreshFeedback').textContent=`Latest published data loaded. ${evidence.length} stat series for this matchup; other games load when selected. Next change check within 60 seconds.`;return true;
  }catch(err){if(id!==loadSerial)return false;$('syncStatus').textContent='Update failed · previous data retained';$('warn').classList.remove('ok');$('warn').textContent=(err.status===401||err.status===403?'Your Research session needs sign-in. Open the Account page and sign in again. ':`Update could not load: ${err.message}. `)+'The last complete view remains visible; check quote timestamps.';return false;}
@@ -106,6 +109,7 @@ function renderBoardWarning(fresh){
 function render(){
  const gs=gamesInLeague();
  for(const l of ['nba','nfl'])$(l).classList.toggle('active',l.toUpperCase()===league);
+ $('researchDefenseControl').hidden=league!=='NFL';$('includeDefensive').checked=includeDefensive;
  $('leagueName').textContent=league;$('leagueTitle').textContent=league+' matchups';
  const live=data.mode==='LIVE_PROVIDER',todayQs=dataset().filter(q=>q.league===league),dq=todayQs.filter(q=>q.book==='draftkings'),fresh=dq.filter(hasCurrent);
  $('mode').textContent=live?'PROVIDER SNAPSHOT':'SCHEDULE ONLY';$('updated').textContent='Saved '+dt(data.generatedAt);$('statusDot').style.background=fresh.length?'#48d7ad':'#e8b56f';
@@ -117,7 +121,7 @@ function renderGames(){
  const term=$('gameSearch').value.trim().toLowerCase(),gs=gamesInLeague().filter(g=>(g.game+' '+(g.home||'')+' '+(g.away||'')).toLowerCase().includes(term));
  $('shownGames').textContent=`${gs.length}/${gamesInLeague().length}`;
  $('games').innerHTML=gs.length?gs.map(g=>{
-  const n=g.quoteCounts?.draftkings?.current??dataset().filter(q=>q.league===league&&q.game===g.game&&q.book==='draftkings'&&hasCurrent(q)).length;
+  const n=(g.game===game?null:g.quoteCounts?.draftkings?.current)??dataset().filter(q=>q.league===league&&q.game===g.game&&q.book==='draftkings'&&hasCurrent(q)).length;
   const s=g.game.split(' @ ');return `<button class="game ${g.game===game?'active':''}" data-game="${esc(g.game)}"><div class="gameTitle"><span>${esc(s[0]||g.away)} <span style="color:#8996a1">@</span> ${esc(s[1]||g.home)}</span><strong>${n?n+' DK':'—'}</strong></div><div class="gameMeta"><span>${esc(dt(g.start))}</span><span>${esc(g.status||'Scheduled')}</span></div></button>`;}).join(''):'<div class="empty">No games match this search.</div>';
  $('games').querySelectorAll('.game').forEach(b=>b.addEventListener('click',()=>switchGame(b.dataset.game)));
  const g=selectedGame();$('matchup').textContent=g?.game||'Choose a game';$('matchMeta').textContent=g?`${dt(g.start)} · ${g.status||'Scheduled'}`:gamesInLeague().length?'Select a matchup from the game list.':'No games listed for '+league;
@@ -166,7 +170,8 @@ function selectOptions(id,items,preferred){
 function selectedQuotes(){return gameQuotes().filter(q=>q.kind===kindWanted&&(kindWanted==='Player Prop'?sameName(q.player,subject):q.player===subject)&&q.stat===stat&&quotePeriod(q)===period&&q.side===side&&q.book===book).sort((a,b)=>Number(a.line)-Number(b.line));}
 function distinctLines(qs){return latestQuotes(qs).sort((a,b)=>Number(a.line)-Number(b.line));}
 function standard(qs){return qs.find(q=>!q.alt)||qs[Math.floor(qs.length/2)]||null;}
-function renderMarket(){activeQuotes=distinctLines(selectedQuotes());const main=standard(activeQuotes);
+function renderMarket(){
+ $('researchDefenseControl').hidden=league!=='NFL'||(kindWanted!=='Player Prop'&&!picksView.active);activeQuotes=distinctLines(selectedQuotes());const main=standard(activeQuotes);
  if(selectedLine===null||(!preserveSelection&&!activeQuotes.some(q=>String(q.line)===String(selectedLine))))selectedLine=main?.line??null;
  const i=activeQuotes.findIndex(q=>String(q.line)===String(selectedLine));$('slider').max=String(Math.max(0,activeQuotes.length-1));$('slider').value=String(Math.max(0,i));$('slider').disabled=activeQuotes.length<2;
  $('prevAlt').disabled=i<=0;$('nextAlt').disabled=i<0||i>=activeQuotes.length-1;
@@ -297,9 +302,10 @@ $('reload').addEventListener('click',async()=>{
  }catch(err){refreshRunning=false;refreshMessage(`Refresh could not start: ${err.message}. Check your server and try again.`,true,false)}
 });
 $('gameSearch').addEventListener('input',renderGames);
-$('matchupLabTab').addEventListener('click',()=>{document.getElementById('matchupLab').scrollIntoView({behavior:'smooth',block:'start'});});
+$('matchupLabTab').addEventListener('click',()=>{document.getElementById('matchupLab').open=true;document.getElementById('matchupLab').scrollIntoView({behavior:'smooth',block:'start'});});
 let marketSearchTimer;
 $('marketSearch').addEventListener('input',()=>{clearTimeout(marketSearchTimer);marketSearchTimer=setTimeout(()=>{subject='';stat='';period='';side='';selectedLine=null;refreshSelectors();renderMarket();},150);});
+$('includeDefensive').addEventListener('change',()=>{includeDefensive=$('includeDefensive').checked;saveDefensePreference(()=>window.localStorage,includeDefensive);resetMarketSelection();dataRevision++;render();});
 for(const id of ['nba','nfl'])$(id).addEventListener('click',()=>switchLeague(id.toUpperCase()));
 for(const b of document.querySelectorAll('[data-kind]'))b.addEventListener('click',()=>{picksView.close();kindWanted=b.dataset.kind;subject='';stat='';period='';side='';selectedLine=null;$('marketSearch').value='';refreshSelectors();renderMarket();});
 for(const id of ['player','kind','stat','period','side','book'])$(id).addEventListener('change',()=>{
@@ -349,7 +355,7 @@ function openBoardQuote(source,expectedId,message='Opened ranked candidate at it
  picksView.close();league=q.league;game=g.game;kindWanted=q.kind;subject=q.player;stat=q.stat;period=quotePeriod(q);side=q.side;book=q.book;selectedLine=q.line;focusPanel='research';$('deskScope').value='selection';$('marketSearch').value='';$('gameSearch').value='';render();
  $('marketJumpStatus').textContent=message;$('marketJumpStatus').classList.remove('hidden');requestAnimationFrame(()=>$('selectionReadback').scrollIntoView({behavior:'smooth',block:'start'}));return true;
 }
-function onPicksViewChange(active){if(active){if(!picksPreviouslyActive){focusPanel='research';$('deskScope').value='game';}if(focusPanel==='research')renderPicksDesk();}picksPreviouslyActive=active;}
+function onPicksViewChange(active){$('researchDefenseControl').hidden=league!=='NFL'||(!active&&kindWanted!=='Player Prop');if(active){if(!picksPreviouslyActive){focusPanel='research';$('deskScope').value='game';}if(focusPanel==='research')renderPicksDesk();}picksPreviouslyActive=active;}
 function renderPicksDesk(){
  const g=selectedGame();$('research').innerHTML=`<article class="sourceItem"><div class="sourceMeta">GAME SHORTLIST</div><h4>${esc(g?.game||'Select a game')}</h4><p>The scanner evaluates the saved game board, independent of the player currently selected in the market explorer.</p><p>Each candidate carries numerical support, risks and source links. Use Open full Evidence Readback to inspect its exact line and price and populate this desk.</p><p>Leans are experimental. Watchlist cards remain Pass. Current injuries, roster history and unmodeled lineup effects still require review.</p></article>`;
  for(const id of ['research','experts','comparison'])$(id).classList.toggle('hidden',id!=='research');$('notePanel').classList.add('hidden');$('inputPanel').classList.add('hidden');for(const id of ['researchTab','expertTab','booksTab'])$(id).classList.toggle('active',id==='researchTab');

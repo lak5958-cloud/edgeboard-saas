@@ -82,3 +82,26 @@
 .pickDecisionDetails{margin:13px 0}
 .pickDecisionDetails .pickQuickReason{font-size:14px;margin:9px 0 0}
 @media(max-width:700px){.firstVisitSteps{grid-template-columns:1fr;gap:10px}.firstVisitHelp,.firstVisitHome,.pickFilters{padding:17px}.pickSortControls{grid-template-columns:1fr}}
+
+/* Keep the next action visible; explanation is available on demand. */
+.homeTrade h2{color:#f8fff9}
+.homeTradePlayers img{height:124px}
+.firstVisitHelp{padding:13px 18px;margin:12px 0 18px}
+.firstVisitHelp summary,.filterHelp summary{cursor:pointer;font-weight:650}
+.firstVisitHelp[open] .firstVisitSteps{margin-top:14px}
+.pickFilters{padding:14px 18px}
+.pickFilters .pickSortControls{padding:0;border:0;margin:0 0 8px;background:transparent}
+.filterHelp{font-size:.875rem;color:var(--muted)}
+.filterHelp p{margin:8px 0 0}
+#daily .toolControls{flex-wrap:wrap;align-items:center;gap:14px}
+.defenseToggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.875rem;line-height:1.35;color:var(--ink);min-height:44px}
+.defenseToggle[hidden]{display:none}
+.defenseToggle small{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+.defenseToggle input{appearance:none;flex:0 0 40px;width:40px;height:24px;min-height:24px;min-width:40px;border:1px solid #82938c;border-radius:999px;background:#dae2dd;position:relative;margin:0;cursor:pointer;padding:0}
+.defenseToggle input::before{content:'';position:absolute;width:18px;height:18px;left:2px;top:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.defenseToggle input:checked{background:var(--green);border-color:var(--green)}
+.defenseToggle input:checked::before{transform:translateX(16px)}
+.defenseToggle input:focus-visible{outline:3px solid #537eaa;outline-offset:3px}
+.researchUpdateHelp summary{cursor:pointer;font-weight:650}
+@media(max-width:620px){#daily .toolControls{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}#daily .toolControls>button{width:100%}.firstVisitHelp{padding:12px 15px}.homeTradePlayers img{height:108px}.pickFilters{padding:14px}}
+@media(prefers-reduced-motion:reduce){.defenseToggle input::before{transition:none}}
