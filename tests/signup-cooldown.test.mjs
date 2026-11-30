@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {authRateLimit,login} from '../lib/auth.mjs';
+import {authRateLimit,login,resendConfirmation} from '../lib/auth.mjs';
 import {requestJson} from '../public/request.mjs';
 import {bindAuthForm} from '../public/auth-form.mjs';
 
@@ -19,7 +19,7 @@ test('request client preserves bounded auth cooldown metadata',async()=>{
  await assert.rejects(requestJson('/api/auth/signup',{fetcher:bad}),e=>e.retryAfter===undefined&&e.code===undefined);
 });
 function fixture(request){
- const elements=Object.fromEntries(['authForm','authSubmit','authStatus','email','password','signInTab','signUpTab'].map(id=>[id,{value:'',disabled:false,textContent:'',classList:{toggle(){}},setAttribute(){},addEventListener(){},removeEventListener(){}}]));
+ const elements=Object.fromEntries(['authForm','authSubmit','authStatus','email','password','signInTab','signUpTab','resendConfirmation'].map(id=>[id,{value:'',disabled:false,textContent:'',classList:{toggle(){}},setAttribute(){},addEventListener(){},removeEventListener(){}}]));
  elements.email.value='tester@example.com';elements.password.value='test-password';
  let time=100000,tick=null,navigation=null;
  const root={isConnected:true,querySelector:selector=>elements[selector.slice(1)]};
@@ -51,4 +51,34 @@ test('signup success returns confirmation instructions without creating a fake s
  global.fetch=async()=>new Response(JSON.stringify({user:{id:'pending'}}),{status:200});
  try{const result=await login({setHeader(){assert.fail('No session should be created');}},'test@example.com','test-password',true);assert.equal(result.signedIn,false);assert.equal(result.confirmationRequired,true);assert.equal(result.retryAfter,60);assert.match(result.message,/do not need to create/);}
  finally{global.fetch=oldFetch;for(const [key,value] of [['SUPABASE_URL',oldUrl],['SUPABASE_ANON_KEY',oldAnon],['APP_URL',oldApp]]){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+});
+test('explicit confirmation resend requires no password and shares the signup cooldown',async()=>{
+ const calls=[],f=fixture(async(route,body)=>{calls.push({route,body});return {message:'If unconfirmed, a link will be sent',confirmationRequired:true,retryAfter:60};});
+ f.elements.password.value='';
+ await f.elements.resendConfirmation.onclick();
+ assert.deepEqual(calls,[{route:'auth/resend',body:{email:'tester@example.com'}}]);
+ assert.equal(f.elements.authSubmit.disabled,true);assert.equal(f.elements.resendConfirmation.disabled,true);
+ await f.submit();assert.equal(calls.length,1);
+ f.advance(60000);f.elements.password.value='test-password';await f.submit();
+ assert.equal(calls[1].route,'auth/resend');assert.equal(calls[1].body.password,undefined);f.dispose();
+});
+test('resend validates the email and keeps provider errors distinct from privacy-safe account states',async()=>{
+ await assert.rejects(resendConfirmation('invalid'),/email address/);
+ const oldFetch=global.fetch,oldUrl=process.env.SUPABASE_URL,oldAnon=process.env.SUPABASE_ANON_KEY,oldApp=process.env.APP_URL;
+ process.env.SUPABASE_URL='https://example.supabase.co';process.env.SUPABASE_ANON_KEY='test-anon';process.env.APP_URL='https://edgeboard-saas.vercel.app';
+ try{
+  global.fetch=async(url,options)=>{
+   assert.equal(new URL(url).pathname,'/auth/v1/resend');
+   assert.equal(new URL(url).searchParams.get('redirect_to'),'https://edgeboard-saas.vercel.app/login');
+   assert.equal(options.headers.apikey,'test-anon');assert.deepEqual(JSON.parse(options.body),{type:'signup',email:'test@example.com'});
+   return new Response('{}',{status:200});
+  };
+  const success=await resendConfirmation(' test@example.com ');assert.match(success.message,/If this address has an unconfirmed account/);
+  global.fetch=async()=>new Response(JSON.stringify({code:'email_already_confirmed'}),{status:400});
+  assert.deepEqual(await resendConfirmation('test@example.com'),success);
+  global.fetch=async()=>new Response(JSON.stringify({code:'over_email_send_rate_limit',msg:'For security purposes, you can only request this after 48 seconds.'}),{status:429});
+  await assert.rejects(resendConfirmation('test@example.com'),e=>e.status===429&&e.retryAfter===48);
+  global.fetch=async()=>new Response('{}',{status:500});
+  await assert.rejects(resendConfirmation('test@example.com'),e=>e.status===503);
+ }finally{global.fetch=oldFetch;for(const [key,value] of [['SUPABASE_URL',oldUrl],['SUPABASE_ANON_KEY',oldAnon],['APP_URL',oldApp]]){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
 });
