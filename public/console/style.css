@@ -154,3 +154,6 @@
 .defenseToggle input:focus-visible{outline:3px solid #7cb4ff;outline-offset:3px}
 @media(max-width:620px){#matchupLab>summary span{display:block;margin:5px 0 0}.marketTabs{gap:6px}.marketTabs button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.defenseToggle input::before{transition:none}}
+
+.accessGate{max-width:620px;margin:8vh auto;padding:28px;line-height:1.65}.accessGate nav{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.accessGate a{color:#98e8c7}.accessGate .btn{text-decoration:none;min-height:44px}.accessGate h1{font-size:32px;margin:20px 0 14px}
+@media(max-width:620px){.accessGate{margin:24px 14px;padding:20px}}

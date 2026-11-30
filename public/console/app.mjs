@@ -1,3 +1,4 @@
+import {startResearch} from './access-gate.mjs';
 import {showPlayerMarket,readDefensePreference,saveDefensePreference} from '../market-visibility.mjs';
 import {modelLabView,replayView} from './model-lab-view.mjs';
 import {replayCandidates} from './research-candidates.mjs';
@@ -29,7 +30,7 @@ let historicalReport={},historicalLoadError='';
 let evaluationLoadError='';
 let dataRevision=0,picksPreviouslyActive=false,preserveSelection=false,workspaceVersion=null,workspaceKey='',workspaceBusy=false,loadSerial=0;
 let outsideStatus={},showArchivedOutside=false,chooseMatchup=false,matchupNotice='';
-let evidenceLoadError="", refreshRunning=false,ownerAllowed=false;
+let evidenceLoadError="", refreshRunning=false,ownerAllowed=false,workspaceAuthorized=false;
 let includeDefensive=readDefensePreference(()=>window.localStorage),visibilityProfiles=new Map();
 let league='NBA',game='',kindWanted='Player Prop',subject='',stat='',period='',side='',book='draftkings',selectedLine=null,focusPanel='research',activeQuotes=[];
 const $=s=>document.getElementById(s);
@@ -325,8 +326,8 @@ $('toggleNoteForm').onclick=()=>{const f=$('noteForm');const was=f.classList.con
 async function saveEntry(endpoint,obj,statusId){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});const result=await r.json();if(!r.ok)throw Error(result.error||`HTTP ${r.status}`);$(statusId).textContent='Saved. Updating source list…';await load();}
 $('outsideForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.target,o=Object.fromEntries(new FormData(form));o.league=league;o.game=game;o.periodID=o.periodID||period||'unknown';o.published_utc=o.published_utc?o.published_utc+'T12:00:00Z':new Date().toISOString();try{await saveEntry('/api/outside-picks',o,'pickSaveState');form.reset();$('outsideForm').classList.add('hidden');}catch(err){$('pickSaveState').textContent=err.message;}});
 $('noteForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.target,o=Object.fromEntries(new FormData(form));o.league=league;o.game=game;o.periodID=period||'unknown';o.date=new Date().toISOString().slice(0,10);o.channel='User-referenced research';try{await saveEntry('/api/research-notes',o,'noteSaveState');form.reset();$('noteForm').classList.add('hidden');}catch(err){$('noteSaveState').textContent=err.message;}});
-const refreshVisibleWorkspace=()=>{if(!document.hidden&&!refreshRunning&&!workspaceBusy)void load();};
-void load();setInterval(refreshVisibleWorkspace,60000);document.addEventListener('visibilitychange',refreshVisibleWorkspace);
+const refreshVisibleWorkspace=()=>{if(workspaceAuthorized&&!document.hidden&&!refreshRunning&&!workspaceBusy)void load();};
+void startResearch({session:()=>fetchJson('/api/session'),showGate:html=>{document.querySelector('.app').innerHTML=html;},enable:access=>{workspaceAuthorized=true;ownerAllowed=access.owner===true;$('reload').disabled=!ownerAllowed;},load}).catch(()=>{workspaceAuthorized=false;document.querySelector('.app').innerHTML='<main class="accessGate card"><h1>Research could not load</h1><p>Check your connection, then <a href="/research" target="_top">reload Research</a> or open <a href="/account" target="_top">Account &amp; billing</a>.</p></main>';});setInterval(refreshVisibleWorkspace,60000);document.addEventListener('visibilitychange',refreshVisibleWorkspace);
 
 function schedulePlayerHistory(q){/* Player histories are loaded by matchup from the published server snapshot. */}
 
@@ -361,7 +362,7 @@ function renderPicksDesk(){
  for(const id of ['research','experts','comparison'])$(id).classList.toggle('hidden',id!=='research');$('notePanel').classList.add('hidden');$('inputPanel').classList.add('hidden');for(const id of ['researchTab','expertTab','booksTab'])$(id).classList.toggle('active',id==='researchTab');
 }
 
-void fetchJson('/api/session').then(access=>{ownerAllowed=access.owner===true;$('reload').disabled=!ownerAllowed;}).catch(()=>{});
+
 
 const auditButton=$('loadFrozenAudit');if(auditButton)auditButton.onclick=async()=>{auditButton.disabled=true;$('frozenAudit').textContent='Checking retained pregame snapshots and matching verified outcomes…';try{const r=await requestJson('/api/frozen-audit?day='+encodeURIComponent($('frozenAuditDate').value)+'&scope='+encodeURIComponent($('frozenAuditScope').value),{timeoutMs:90000});$('frozenAudit').innerHTML=frozenAuditView(r);}catch(e){$('frozenAudit').textContent=e.message;}finally{auditButton.disabled=false;}};
 

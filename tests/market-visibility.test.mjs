@@ -45,3 +45,16 @@ test('daily defense control appears on NFL only; corrected home portrait uses ES
  assert.match(picksPage('NFL'),/role="switch" id="includeDefensive"/);assert.doesNotMatch(picksPage('NBA'),/id="includeDefensive"/);
  const home=pageView('/','NFL',{pro:false});assert.match(home,/id=4362628/);assert.doesNotMatch(home,/id=4426354/);
 });
+
+test('direct Research link gates guests and free accounts before loading protected data',async()=>{
+ const {startResearch}=await import('../public/console/access-gate.mjs');
+ for(const access of [{pro:false,user:null},{pro:false,user:{id:'free'}}]){
+  let loaded=0,enabled=0,gate='';
+  assert.equal(await startResearch({session:async()=>access,showGate:html=>{gate=html;},enable:()=>enabled++,load:async()=>loaded++}),false);
+  assert.equal(loaded,0);assert.equal(enabled,0);assert.match(gate,access.user?/Manage access/:/Sign in/);assert.match(gate,/target="_top"/);
+ }
+ let loaded=0,enabled=0;
+ assert.equal(await startResearch({session:async()=>({pro:true,owner:false}),showGate:()=>assert.fail('Pro should open'),enable:access=>{assert.equal(access.owner,false);enabled++;},load:async()=>loaded++}),true);
+ assert.equal(loaded,1);assert.equal(enabled,1);
+ await assert.rejects(startResearch({session:async()=>{throw Error('Session unavailable');},load:async()=>assert.fail('No protected request on session failure')}),/Session unavailable/);
+});
