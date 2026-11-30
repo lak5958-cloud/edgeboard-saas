@@ -222,8 +222,21 @@ async function checkSlate(){
  }catch(e){if(target.isConnected&&l===league&&b===sportsbook)target.textContent=e.message;}
 }
 async function feedStatus(){try{const s=await api('data-status');const text=`Automatic updates every ${s.scheduledIntervalMinutes} minutes. ${s.finishedAt?'Last refresh: '+new Date(s.finishedAt).toLocaleString()+'.':'First refresh pending.'} ${s.oddsConfigured?['error','limited'].includes(s.odds?.status)?s.odds.message||'Odds coverage is limited.':'Odds provider configured.':'Live odds need the owner’s provider key; saved quotes retain their original timestamps.'}`;if($('#feedStatus'))$('#feedStatus').textContent=text;return s;}catch{return null;}}
-async function ownerStatus(){try{const s=await api('refresh-status');if($('#ownerDataStatus'))$('#ownerDataStatus').textContent=s.running?'Refresh running on the server. You can leave this page.':`${s.finishedAt?'Last refresh: '+new Date(s.finishedAt).toLocaleString()+'. ':''}${s.processed||0} box scores processed; ${s.pendingGames??'unknown'} games pending. ${s.oddsConfigured?'Odds key configured.':'Add SPORTSGAMEODDS_API_KEY as a Production secret in Vercel to enable live prices.'} ${(s.issues||[]).length} collection issue(s).`;}catch(e){if($('#ownerDataStatus'))$('#ownerDataStatus').textContent=e.message;}}
-async function ownerRefresh(){const b=$('#ownerRefresh');b.disabled=true;try{const s=await api('refresh',{});$('#ownerDataStatus').textContent=s.message;}catch(e){toast(e.message)}finally{b.disabled=false}}
+async function ownerStatus(){try{const s=await api('refresh-status');if($('#ownerDataStatus'))$('#ownerDataStatus').textContent=s.running?'Refresh running on the server. You can leave this page.':s.status==='error'?s.message:`${s.finishedAt?'Last refresh: '+new Date(s.finishedAt).toLocaleString()+'. ':''}${s.processed||0} box scores processed; ${s.pendingGames??'unknown'} games pending. ${s.oddsConfigured?'Odds key configured.':'Add SPORTSGAMEODDS_API_KEY as a Production secret in Vercel to enable live prices.'} ${(s.issues||[]).length} collection issue(s).`;return s;}catch(e){if($('#ownerDataStatus'))$('#ownerDataStatus').textContent=e.message;}}
+async function ownerRefresh(){
+ const b=$('#ownerRefresh');b.disabled=true;const requestedAt=Date.now();
+ try{
+  const queued=await api('refresh',{});$('#ownerDataStatus').textContent=queued.message;
+  for(let i=0;i<36;i++){
+   await new Promise(resolve=>setTimeout(resolve,10000));
+   if(!$('#ownerDataStatus'))return;
+   const state=await ownerStatus();
+   if(!state)continue;
+   if(!state.running&&Date.parse(state.startedAt)>=requestedAt-2000)return;
+  }
+  if($('#ownerDataStatus'))$('#ownerDataStatus').textContent='Refresh is still pending. Check back shortly; your saved data is retained.';
+ }catch(e){toast(e.message)}finally{if(b.isConnected)b.disabled=false;}
+}
 function showUpdateError(error){const status=$('#feedStatus');if(status)status.textContent='Update could not finish. Previously loaded data is still shown; check each price timestamp. '+error.message;}
 const refreshVisible=createRefreshTask(async()=>{
  if(document.hidden)return;
