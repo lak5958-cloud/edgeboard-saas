@@ -74,7 +74,8 @@ export function teamMetric(team,stat='points',side='offense',window='all'){
 }
 export function leagueMetricRanking(lab,{stat='points',side='offense',window='all'}={}){
  const entries=lab.allTeams.map(t=>({...t,...teamMetric(t,stat,side,window)})).filter(t=>t.n>=1&&Number.isFinite(t.value)).sort((a,b)=>side==='defense'?b.value-a.value:a.value-b.value||a.code.localeCompare(b.code));
- const complete=lab.game?.league==='NBA'?entries.length===30&&entries.every(t=>t.n>=3):entries.length===32&&entries.every(t=>t.n>=3);
+ const required=lab.game?.league==='NBA'?30:32;
+ const complete=entries.length===required&&entries.every(t=>t.n>=3)&&lab.teams.every(t=>teamMetric(t,stat,side,window).n>=3);
  return {entries,complete,coverage:entries.length,required:lab.game?.league==='NBA'?30:32};
 }
 export function matchupPlayerHistory({game,records=[],rosters=[]},selection){
@@ -101,8 +102,8 @@ const nflPlayerStats=[{key:'passingyards',label:'Passing yards'},{key:'rushingya
 const button=(name,value,chosen,fieldName)=>`<button type="button" class="mlChip ${chosen===value?'active':''}" data-ml-${fieldName}="${esc(value)}" aria-pressed="${chosen===value}">${esc(name)}</button>`;
 const sourceRow=r=>r.source?`<a href="${esc(r.source)}" target="_blank" rel="noopener noreferrer" aria-label="Box score for ${esc(r.date)}">${esc(r.date)} ↗</a>`:esc(r.date);
 function bars(items,{max=null,unit='PPG'}={}){
- const top=max||Math.max(1,...items.map(i=>i.value||0));
- return `<div class="mlBars">${items.map((r,i)=>`<div class="mlBarRow"><div class="mlBarMeta"><span>${esc(r.label)}</span><strong>${fmt(r.value)} <small>${esc(unit)}</small></strong></div><div class="mlTrack"><div class="mlFill ${i===1?'mlFillAlt':''}" style="width:${Math.min(100,Math.max(0,(r.value||0)*100/top)).toFixed(1)}%"></div></div><small>${r.n} sourced game${r.n===1?'':'s'}</small></div>`).join('')}</div>`;
+ const top=max||Math.max(1,...items.map(i=>Number.isFinite(i.value)?i.value:0));
+ return `<div class="mlBars">${items.map((r,i)=>`<div class="mlBarRow"><div class="mlBarMeta"><span>${esc(r.label)}</span><strong>${fmt(r.value)} <small>${esc(unit)}</small></strong></div>${Number.isFinite(r.value)&&r.n>0?`<meter class="mlMeter ${i===1?'mlMeterAlt':''}" min="0" max="${top}" value="${Math.max(0,Math.min(top,r.value))}" aria-label="${esc(r.label)} ${esc(unit)}">${fmt(r.value)}</meter>`:'<div class="mlTrack" aria-hidden="true"></div>'}<small>${r.n} sourced game${r.n===1?'':'s'}</small></div>`).join('')}</div>`;
 }
 const noHistory=msg=>`<div class="mlEmpty">${esc(msg)}</div>`;
 function overview(lab,window){

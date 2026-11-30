@@ -135,3 +135,21 @@ test('matchup analysis is above the market explorer and can switch game without 
  assert.match(markup,/data-ml-select="game"/);
  assert.match(markup,/class="mlDetails"><summary>/);
 });
+
+test('Washington odds code joins ESPN history, roster and defense categories',async()=>{
+ const {teamCode,belongsToGame}=await import('../lib/rosters.mjs');
+ assert.equal(teamCode('WAS','NBA'),'WSH');assert.equal(teamCode('WAS','NFL'),'WSH');
+ const g={...game,away:'WAS',home:'CHA'},records=[row('wash','WSH','CHA','2026-11-15',110,116),row('wash','CHA','WSH','2026-11-15',116,110)];
+ const lab=buildMatchupLabData({game:g,context:{teamGames:records}});
+ assert.equal(lab.teams[0].code,'WSH');assert.equal(teamMetric(lab.teams[0],'points','defense').value,116);
+ assert.equal(teamMetric(lab.teams[0],'3pointersmade','defense').n,1);
+ assert.equal(belongsToGame({league:'NBA',team:'WSH'},g),true);
+});
+test('missing values never render a full bar or claim selected-team coverage',()=>{
+ const lab=buildMatchupLabData({game:{...game,away:'WAS',home:'CHA'},context:{teamGames:[]}});
+ const html=renderMatchupLab(lab,{state:{tab:'defense'}});
+ assert.doesNotMatch(html,/<meter/);assert.doesNotMatch(html,/style="width:/);
+ assert.match(html,/0 sourced games/);
+ const filled=buildMatchupLabData(input());const shown=renderMatchupLab(filled,{state:{tab:'defense'}});
+ assert.match(shown,/<meter class="mlMeter/);assert.doesNotMatch(shown,/style="width:/);
+});

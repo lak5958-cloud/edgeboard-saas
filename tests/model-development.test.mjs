@@ -99,3 +99,24 @@ test('fixed market blend compares only paired holdout quotes against both compon
  assert.ok(Math.abs(blend.activeBrier-.64)<1e-12);
  assert.ok(Math.abs(blend.marketBrier-.16)<1e-12);
 });
+
+test('trained context models change candidate probabilities without altering the live forecast',async()=>{
+ const {researchProbability}=await import('../public/console/model-lab.mjs');
+ const base={scoringProbability:.6,side:'over',researchCandidates:{features:{defenseAllowed:{ratio:1}}}};
+ const trained={eligible:true,beta:[0,1,.5]};
+ const easier={...base,researchCandidates:{features:{defenseAllowed:{ratio:1.2}}}};
+ assert(researchProbability(easier,trained,'defense')>researchProbability(base,trained,'defense'));
+ assert(researchProbability({...easier,side:'under'},trained,'defense')<researchProbability({...base,side:'under'},trained,'defense'));
+ assert.equal(base.scoringProbability,.6);
+ assert.equal(researchProbability({...base,researchCandidates:{}},trained,'defense'),null);
+ assert.equal(researchProbability(base,{...trained,eligible:false},'defense'),null);
+});
+test('reserved holdout outcomes cannot alter trained defense coefficients; missing training is explicit',()=>{
+ const audits=audit().map(a=>({...a,results:a.results.map(r=>({...r,researchCandidates:{features:{defenseAllowed:{ratio:r.athleteID==='0'?1.15:.95}}}}))}));
+ const before=modelLab(audits,{holdoutFrom:'2026-10-06'});
+ const changed=modelLab(audits.map(a=>a.day>='2026-10-06'?{...a,results:a.results.map(r=>({...r,outcome:r.outcome==='win'?'loss':'win'}))}:a),{holdoutFrom:'2026-10-06'});
+ assert.deepEqual(before.contextFits,changed.contextFits);
+ const defense=before.variants.find(v=>v.id==='defense');assert(defense.selections>0);assert(Number.isFinite(defense.pairedCalibrationBrier));
+ const blocked=modelLab(audits.map(a=>({...a,results:a.results.map(r=>({...r,outcomeObservedAt:'2027-01-01T00:00Z'}))})),{holdoutFrom:'2026-10-06'}).variants.find(v=>v.id==='defense');
+ assert.equal(blocked.selections,0);assert(blocked.training.every(t=>t.verifiedBeforeForecast===0&&t.rows===0));
+});

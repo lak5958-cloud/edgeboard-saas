@@ -157,3 +157,20 @@
 
 .accessGate{max-width:620px;margin:8vh auto;padding:28px;line-height:1.65}.accessGate nav{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}.accessGate a{color:#98e8c7}.accessGate .btn{text-decoration:none;min-height:44px}.accessGate h1{font-size:32px;margin:20px 0 14px}
 @media(max-width:620px){.accessGate{margin:24px 14px;padding:20px}}
+
+/* Native meters work under the site's CSP without inline style attributes. */
+.mlMeter{display:block;width:100%;height:12px;margin:7px 0 10px;appearance:none;border:0;background:#24353c;border-radius:999px}
+.mlMeter::-webkit-meter-bar{background:#24353c;border:0;border-radius:999px;box-shadow:none}
+.mlMeter::-webkit-meter-optimum-value{background:#55cba6;border-radius:999px}
+.mlMeterAlt::-webkit-meter-optimum-value{background:#5c9fda}
+.mlMeter::-moz-meter-bar{background:#55cba6;border-radius:999px}
+.mlMeterAlt::-moz-meter-bar{background:#5c9fda}
+.mlAllowedSnapshot{margin:22px 0}
+.mlAllowedCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.mlAllowedCard{padding:16px;background:#141f28;border:1px solid #30434e;border-radius:8px;min-width:0}
+.mlAllowedCard h4{font-size:15px;margin:0 0 8px}
+.mlAllowedRow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid #293b45}
+.mlAllowedRow strong{text-align:right;font-size:18px}
+.mlAllowedRow small{color:#9cafbc;white-space:nowrap}
+@media(max-width:1050px){.mlAllowedCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.mlAllowedCards{grid-template-columns:minmax(0,1fr)}}

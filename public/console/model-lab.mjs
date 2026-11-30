@@ -26,7 +26,9 @@ function inputs(r,strategy){
 function fit(rows,strategy){
  const prepared=rows.map(r=>({r,x:inputs(r,strategy)})).filter(p=>p.x);
  const games=new Set(prepared.map(p=>unit(p.r))),days=new Set(prepared.map(p=>p.r.day)),wins=prepared.filter(p=>p.r.outcome==='win').length;
- if(prepared.length<100||games.size<30||days.size<5||wins<20||prepared.length-wins<20)return null;
+ const training={rows:prepared.length,games:games.size,days:days.size,wins,losses:prepared.length-wins};
+ const missing=[];if(training.rows<100)missing.push('100 feature-complete selections');if(training.games<30)missing.push('30 distinct games');if(training.days<5)missing.push('five dates');if(training.wins<20||training.losses<20)missing.push('20 wins and 20 losses');
+ if(missing.length)return {...training,eligible:false,missing};
  const counts=new Map();
  for(const p of prepared)counts.set(unit(p.r),(counts.get(unit(p.r))||0)+1);
  const size=prepared[0].x.length,prior=Array.from({length:size},(_,i)=>i===1?1:0),beta=[...prior];
@@ -39,7 +41,12 @@ function fit(rows,strategy){
   }
   beta.forEach((b,i)=>{beta[i]=b-.05*gradient[i]/games.size;});
  }
- return {beta,rows:prepared.length,games:games.size,days:days.size};
+ return {beta,...training,eligible:true,missing:[]};
+}
+export function researchProbability(row,trained,strategy){
+ const x=inputs(row,strategy);
+ if(!x||!trained?.eligible||!Array.isArray(trained.beta)||trained.beta.length!==x.length||!trained.beta.every(finite))return null;
+ return sigmoid(x.reduce((sum,v,i)=>sum+v*trained.beta[i],0));
 }
 function summary(pairs){
  const groups=new Map();
@@ -58,22 +65,27 @@ export function modelLab(audits,{holdoutFrom = null} = {}){
  const rows=[...earliest].filter(([id])=>!conflicts.has(id)).map(([,r])=>r).filter(r=>['win','loss'].includes(r.outcome)&&finite(r.scoringProbability)&&finite(r.brier)).sort((a,b)=>a.day.localeCompare(b.day)||a.frozenAt.localeCompare(b.frozenAt));
  const targets = holdoutFrom ? rows.filter(row => row.day >= holdoutFrom) : rows;
  const firstHoldoutCapture = targets.reduce((earliest,row) => Math.min(earliest, Date.parse(row.frozenAt)), Infinity);
- const calibrationFits = {};
+ const calibrationFits = {},contextFits={};
  const variants=[],strategies=['calibration','workload','defense','pace','usage','injury','combined'],available=Object.fromEntries(strategies.map(s=>[s,rows.filter(r=>inputs(r,s)).length]));
  for(const strategy of strategies){
-  const pairs=[];
+  const pairs=[],training=[];
   for(const day of [...new Set(targets.map(r=>r.day))]){
    const dayTargets=targets.filter(r=>r.day===day);
    for(const league of ['NBA','NFL'])for(const group of [...new Set(dayTargets.filter(r=>r.league===league).map(family))]){
     const test=dayTargets.filter(r=>r.league===league&&family(r)===group),earliestCapture=Math.min(...test.map(r=>Date.parse(r.frozenAt)));
-    const train=rows.filter(r=>r.day<(holdoutFrom||day)&&r.league===league&&family(r)===group&&Number.isFinite(Date.parse(r.outcomeObservedAt))&&Date.parse(r.outcomeObservedAt)<(holdoutFrom?firstHoldoutCapture:earliestCapture));
+    const earlier=rows.filter(r=>r.day<(holdoutFrom||day)&&r.league===league&&family(r)===group);
+    const train=earlier.filter(r=>Number.isFinite(Date.parse(r.outcomeObservedAt))&&Date.parse(r.outcomeObservedAt)<(holdoutFrom?firstHoldoutCapture:earliestCapture));
     const trained=fit(train,strategy);
-    if(!trained)continue;
+    training.push({day,league,family:group,earlierSelections:earlier.length,verifiedBeforeForecast:train.length,...trained});
+    if(!trained.eligible)continue;
+    if(holdoutFrom)contextFits[league+' '+group+' '+strategy]=trained;
+    const matchedCalibration=strategy==='calibration'?trained:fit(train.filter(r=>inputs(r,strategy)),'calibration');
     if (holdoutFrom && strategy === 'calibration') calibrationFits[league + ' ' + group] = trained;
-    for(const row of test){const x=inputs(row,strategy);if(x)pairs.push({row,probability:sigmoid(x.reduce((sum,v,i)=>sum+v*trained.beta[i],0))});}
+    for(const row of test){const probability=researchProbability(row,trained,strategy);if(probability!==null)pairs.push({row,probability,calibrationProbability:researchProbability(row,matchedCalibration,'calibration')});}
    }
   }
-  variants.push({id:strategy,...summary(pairs),byDate:[...new Set(pairs.map(p=>p.row.day))].map(day=>({day,...summary(pairs.filter(p=>p.row.day===day))}))});
+  const pairedCalibrationBrier=summary(pairs.filter(p=>finite(p.calibrationProbability)).map(p=>({...p,probability:p.calibrationProbability}))).candidateBrier;
+  variants.push({id:strategy,training,pairedCalibrationBrier,...summary(pairs),byDate:[...new Set(pairs.map(p=>p.row.day))].map(day=>({day,...summary(pairs.filter(p=>p.row.day===day))}))});
  }
  // Compare a fixed blend only on genuine two-sided prices from the frozen observation.
  const marketPairs = targets.filter(row => finite(row.marketProbability) &&
@@ -102,7 +114,7 @@ export function modelLab(audits,{holdoutFrom = null} = {}){
  const bins=Array.from({length:5},(_,i)=>{const a=rows.filter(r=>Math.min(4,Math.floor(r.scoringProbability*5))===i);return {from:i/5,to:(i+1)/5,selections:a.length,games:new Set(a.map(unit)).size,predicted:mean(a.map(r=>r.scoringProbability)),observed:a.length?a.filter(r=>r.outcome==='win').length/a.length:null};});
  const roiRows=rows.filter(r=>finite(r.odds)&&Math.abs(r.odds)>=100);
  const contextCoverage=rows.filter(r=>r.researchCandidates);
- return {holdoutFrom,calibrationFits,holdoutDates:new Set(targets.map(r=>r.day)).size,holdoutGames:new Set(targets.map(unit)).size,days:new Set(rows.map(r=>r.day)).size,games:new Set(rows.map(unit)).size,selections:rows.length,conflicts:conflicts.size,contextCoverage:contextCoverage.length,available,variants,bins,marketGroups:[...new Set(rows.map(r=>r.league+' '+family(r)))].map(group=>({group,selections:rows.filter(r=>r.league+' '+family(r)===group).length})),
+ return {holdoutFrom,calibrationFits,contextFits,holdoutDates:new Set(targets.map(r=>r.day)).size,holdoutGames:new Set(targets.map(unit)).size,days:new Set(rows.map(r=>r.day)).size,games:new Set(rows.map(unit)).size,selections:rows.length,conflicts:conflicts.size,contextCoverage:contextCoverage.length,available,variants,bins,marketGroups:[...new Set(rows.map(r=>r.league+' '+family(r)))].map(group=>({group,selections:rows.filter(r=>r.league+' '+family(r)===group).length})),
   flatStakeNet:roiRows.reduce((sum,r)=>sum+(r.outcome==='loss'?-1:r.odds>0?r.odds/100:100/-r.odds),0),pricedSelections:roiRows.length,
   status:'research-only',method:'Earliest frozen exact selection across repeated audits. Pending games and pushes excluded from binary scores. Game-weighted paired Brier comparisons. Calibration and context regressions train within sport and market family on strictly earlier days with outcome verification before target capture. Minimum 100 selections, 30 games, five dates and 20 results of each class. Those thresholds are experiment rules, not an accuracy certificate. No automatic promotion. Flat-stake net is descriptive across correlated captured selections, not a deployable betting strategy.'};
 }
