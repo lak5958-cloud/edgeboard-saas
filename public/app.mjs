@@ -14,6 +14,7 @@ function bindLeagues(){document.querySelectorAll('[data-league]').forEach(b=>b.o
 function render(){
  const path=location.pathname;$('#app').innerHTML=pageView(path,league,access);
  document.querySelectorAll('.topbar nav a').forEach(a=>{const active=new URL(a.href).pathname===path;a.classList.toggle('current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if($('#livePurchase'))void bindLivePurchase();
  bindLeagues();if($('#resetPassword'))bindResetPassword();if($('#recoveryForm'))bindRecoveryCompletion();if($('#accessCodeForm'))bindAccessCode();if($('#trade')){bindTool();$('#reviewForecasts').onclick=reviewForecasts;}if($('#daily')){bindPickOrdering();const book=$('#sportsbook');book.value=sportsbook;$('#checkSlate').onclick=()=>void checkSlate();$('#slateReadiness').ontoggle=()=>{if($('#slateReadiness')?.open)void checkSlate();};book.onchange=()=>{sportsbook=book.value;if($('#slateReadiness')?.open)void checkSlate();marketFilters.playerKey='';marketFilters.stat='';marketFilters.side='';marketFilters.limit=25;gameFilters.cursor='0';void loadDailyView();};void feedStatus();$('#shortlistView').onclick=()=>setDailyView('shortlist');$('#marketView').onclick=()=>setDailyView('markets');$('#gameView').onclick=()=>setDailyView('games');setDailyView(dailyView,true);$('#dailyResults').onclick=event=>{const button=event.target.closest('[data-open-pick-view]');if(button){setDailyView(button.dataset.openPickView);$('#marketView').focus();}};}if($('#ownerRefresh')){$('#ownerRefresh').onclick=ownerRefresh;void ownerStatus();void loadBillingReview();}if($('#loadPicks'))$('#loadPicks').onclick=()=>void loadDailyView();if($('#checkout'))$('#checkout').onclick=()=>billing('checkout');if($('#sandboxCheckout'))$('#sandboxCheckout').onclick=()=>billing('checkout');if($('#billingStatus'))void loadBilling();if($('#portal'))$('#portal').onclick=()=>billing('portal');if($('#logout'))$('#logout').onclick=async()=>{try{await api('auth/logout',{});location.href='/'}catch(e){toast(e.message)}};if($('#authForm'))bindAuth();
 }
 function invalidateTrade(){revision++;currentTrade=null;if($('#tradeResult'))$('#tradeResult').innerHTML='';}
@@ -272,3 +273,27 @@ async function checkCheckoutConfirmation(){if(location.pathname!=='/account'||ne
 bindNavigation(document);
 render();
 try{access=await api('session');if(access.user)$('#accountLink').textContent='My account ↗';$('#accountLink').href=access.user?'/account':'/login';if(['/account','/research'].includes(location.pathname))render();}catch{}void checkCheckoutConfirmation();
+
+async function bindLivePurchase(){
+ const button=$('#livePurchase'),status=$('#livePurchaseStatus');
+ const id=new URLSearchParams(location.search).get('purchase_session');
+ try{
+  const config=await api('billing/assignment');
+  button.disabled=!config.ready;
+  status.textContent=config.ready?'Live payment. Total $1.00 USD.':'Finish live Stripe activation and configure the live key and webhook.';
+  if(id){
+   button.disabled=true;
+   const receipt=await api('billing/assignment?session='+encodeURIComponent(id));
+   status.textContent=receipt.paid?'Stripe confirmed your $1 live payment. Save the successful transaction from your Stripe Dashboard for Canvas.':'Stripe has not confirmed this payment yet. Reload Account to check again.';
+  }
+ }catch(error){status.textContent=error.message;}
+ button.onclick=async()=>{
+  button.disabled=true;
+  try{
+   const result=await api('billing/assignment',{});
+   const destination=new URL(result.url);
+   if(destination.protocol!=='https:'||destination.hostname!=='checkout.stripe.com')throw Error('Unexpected checkout destination.');
+   location.href=destination.href;
+  }catch(error){status.textContent=error.message;button.disabled=false;}
+ };
+}

@@ -1,3 +1,4 @@
+import {livePurchaseReady,createLivePurchase,livePurchaseStatus,recordLivePurchase} from '../lib/live-purchase.mjs';
 import {performanceFile,readPublishedAudit} from '../lib/published-audit.mjs';
 import {readSnapshotObject} from '../lib/cloud.mjs';
 import {prepareFantasyForecast,gradeFantasyForecasts} from '../lib/fantasy-forecast.mjs';
@@ -24,6 +25,11 @@ export default async function handler(req,res){try{
  const url=new URL(req.url,'http://local'),route=String(req.query?.route||url.searchParams.get('route')||url.pathname.replace(/^\/api\//,'')).replace(/^\//,'');
  if(route==='internal/refresh'){
   const a=Buffer.from(String(req.headers.authorization||'')),b=Buffer.from('Bearer '+(process.env.CRON_SECRET||''));if(!process.env.CRON_SECRET||a.length!==b.length||!timingSafeEqual(a,b))throw new AppError(401,'Refresh authentication required.');if(req.method!=='GET')throw new AppError(405,'GET required.');return json(res,200,await runRefresh({maxEvents:80,manual:url.searchParams.get('trigger')==='owner'}));
+ }
+ if(route==='billing/assignment-webhook'){
+  if(req.method!=='POST')throw new AppError(405,'POST required.');
+  const event=verifyWebhook(await rawBody(req),req.headers['stripe-signature'],required('STRIPE_ASSIGNMENT_WEBHOOK_SECRET'));
+  await recordLivePurchase(event);return json(res,200,{received:true});
  }
  if(route==='billing/webhook'){
   if(req.method!=='POST')throw new AppError(405,'POST required.');const event=verifyWebhook(await rawBody(req),req.headers['stripe-signature'],required('STRIPE_WEBHOOK_SECRET'));
@@ -99,6 +105,12 @@ export default async function handler(req,res){try{
  }
  if(route==='access/redeem'){if(req.method!=='POST')throw new AppError(405,'POST required.');if(!access.user)throw new AppError(401,'Sign in before redeeming an access code.');await budget(req,'access-code',10);await budget(req,'access-code-user-'+access.user.id,10);const b=JSON.parse((await rawBody(req)).toString());return json(res,200,await redeemAccessCode(access.user,b?.code));}
  if(route==='billing/review'){if(!access.owner)throw new AppError(403,'Owner access required.');if(req.method==='POST'){const b=JSON.parse((await rawBody(req)).toString());if(!/^evt_[A-Za-z0-9]+$/.test(b.id||''))throw new AppError(400,'Invalid billing event.');await sb('/rest/v1/billing_events?id=eq.'+encodeURIComponent(b.id),{method:'PATCH',body:JSON.stringify({review_required:false,result:'Owner marked reviewed. No automatic monetary action.'})});return json(res,200,{reviewed:true});}return json(res,200,{events:await sb('/rest/v1/billing_events?review_required=eq.true&order=created_at.desc&limit=20')});}
+ if(route==='billing/assignment'){
+  if(!access.owner)throw new AppError(403,'Owner access required.');
+  if(req.method==='POST'){await budget(req,'assignment-checkout',3);const session=await createLivePurchase(access.user);return json(res,200,{url:session.url});}
+  const id=url.searchParams.get('session');
+  return json(res,200,id?await livePurchaseStatus(id,access.user):{ready:livePurchaseReady()});
+ }
  if(route==='billing/checkout'){if(req.method!=='POST')throw new AppError(405,'POST required.');if(!access.user)throw new AppError(401,'Sign in before checkout.');if(access.pro&&(billingReadiness().mode!=='test'||access.subscriptionActive||access.owner))throw new AppError(409,'You already have Pro access. No new subscription is needed.');await budget(req,'checkout',10);const s=await checkout(access.user);return json(res,200,{url:s.url});}
  if(route==='billing/portal'){if(req.method!=='POST')throw new AppError(405,'POST required.');if(!access.user)throw new AppError(401,'Sign in first.');const rows=await sb('/rest/v1/entitlements?user_id=eq.'+encodeURIComponent(access.user.id)+'&kind=eq.subscription&select=customer_id');if(!rows[0]?.customer_id)throw new AppError(400,'No billing account found.');const p=await stripe('billing_portal/sessions',{customer:rows[0].customer_id,return_url:required('APP_URL')+'/account',...(process.env.STRIPE_PORTAL_CONFIGURATION_ID?{configuration:process.env.STRIPE_PORTAL_CONFIGURATION_ID}:{})});return json(res,200,{url:p.url});}
  if(route==='research-health'){requirePro(access);const league=url.searchParams.get('league')||'NFL',book=url.searchParams.get('book')||'draftkings';if(!['NBA','NFL'].includes(league)||!['draftkings','fanduel'].includes(book))throw new AppError(400,'Choose a supported sport and sportsbook.');return json(res,200,researchHealth(await bundle(),{league,book}));}
