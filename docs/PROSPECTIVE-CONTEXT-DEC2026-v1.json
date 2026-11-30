@@ -1,0 +1,1585 @@
+{
+  "version": "edgeboard-context-prospective-dec2026-v1",
+  "status": "prospective-research-only",
+  "createdAt": "2026-11-30T19:51:12.764Z",
+  "cutoff": "2026-12-01T05:00:00.000Z",
+  "evaluationFrom": "2026-12-01",
+  "evaluationThrough": "2026-12-14",
+  "training": {
+    "selections": 1093,
+    "games": 156,
+    "dates": 25,
+    "firstDate": "2026-11-02",
+    "lastDate": "2026-11-27"
+  },
+  "sourceModelVersions": [
+    "Unrecorded legacy version",
+    "season-team-guard-v4-temporal-coverage"
+  ],
+  "fits": [
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "calibration",
+      "trained": {
+        "beta": [
+          -0.6317824872438224,
+          0.6562795686299818
+        ],
+        "rows": 776,
+        "games": 115,
+        "days": 23,
+        "wins": 333,
+        "losses": 443,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.6317824872438224,
+          0.6562795686299818
+        ],
+        "rows": 776,
+        "games": 115,
+        "days": 23,
+        "wins": 333,
+        "losses": 443,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "workload",
+      "trained": {
+        "beta": [
+          -0.6434077698637426,
+          0.5786252281710864,
+          0.028586224485558174
+        ],
+        "rows": 698,
+        "games": 99,
+        "days": 21,
+        "wins": 294,
+        "losses": 404,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.6435005199920042,
+          0.5783173489924974
+        ],
+        "rows": 698,
+        "games": 99,
+        "days": 21,
+        "wins": 294,
+        "losses": 404,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "defense",
+      "trained": {
+        "beta": [
+          -0.7450135112923296,
+          0.5865708380547207,
+          0.0726452476583081
+        ],
+        "rows": 107,
+        "games": 36,
+        "days": 8,
+        "wins": 39,
+        "losses": 68,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.747104825572735,
+          0.5865389539545354
+        ],
+        "rows": 107,
+        "games": 36,
+        "days": 8,
+        "wins": 39,
+        "losses": 68,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "pace",
+      "trained": {
+        "beta": [
+          -0.6841789667631254,
+          0.6133738664477706,
+          0.0026633519933775235
+        ],
+        "rows": 686,
+        "games": 94,
+        "days": 20,
+        "wins": 287,
+        "losses": 399,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.6841843375059177,
+          0.6133727680741494
+        ],
+        "rows": 686,
+        "games": 94,
+        "days": 20,
+        "wins": 287,
+        "losses": 399,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "usage",
+      "trained": {
+        "beta": [
+          -0.6435460556201695,
+          0.5783644338528509,
+          0.01137021165656334
+        ],
+        "rows": 698,
+        "games": 99,
+        "days": 21,
+        "wins": 294,
+        "losses": 404,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.6435005199920042,
+          0.5783173489924974
+        ],
+        "rows": 698,
+        "games": 99,
+        "days": 21,
+        "wins": 294,
+        "losses": 404,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "injury",
+      "trained": {
+        "rows": 30,
+        "games": 13,
+        "days": 10,
+        "wins": 12,
+        "losses": 18,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 30,
+        "games": 13,
+        "days": 10,
+        "wins": 12,
+        "losses": 18,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "counts",
+      "strategy": "combined",
+      "trained": {
+        "rows": 7,
+        "games": 4,
+        "days": 2,
+        "wins": 5,
+        "losses": 2,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 7,
+        "games": 4,
+        "days": 2,
+        "wins": 5,
+        "losses": 2,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "calibration",
+      "trained": {
+        "beta": [
+          -0.45071866046367814,
+          0.6270832467622295
+        ],
+        "rows": 142,
+        "games": 65,
+        "days": 22,
+        "wins": 68,
+        "losses": 74,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.45071866046367814,
+          0.6270832467622295
+        ],
+        "rows": 142,
+        "games": 65,
+        "days": 22,
+        "wins": 68,
+        "losses": 74,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "workload",
+      "trained": {
+        "beta": [
+          -0.5123053912375141,
+          0.6494841598884123,
+          0.03247472228810848
+        ],
+        "rows": 110,
+        "games": 55,
+        "days": 20,
+        "wins": 51,
+        "losses": 59,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.5123376277258191,
+          0.6494015543988498
+        ],
+        "rows": 110,
+        "games": 55,
+        "days": 20,
+        "wins": 51,
+        "losses": 59,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "defense",
+      "trained": {
+        "rows": 43,
+        "games": 21,
+        "days": 7,
+        "wins": 23,
+        "losses": 20,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 43,
+        "games": 21,
+        "days": 7,
+        "wins": 23,
+        "losses": 20,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "pace",
+      "trained": {
+        "beta": [
+          -0.44483482221611365,
+          0.6720102496520828,
+          0.022370471680415827
+        ],
+        "rows": 106,
+        "games": 53,
+        "days": 18,
+        "wins": 52,
+        "losses": 54,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.44482627724246226,
+          0.6720272035325598
+        ],
+        "rows": 106,
+        "games": 53,
+        "days": 18,
+        "wins": 52,
+        "losses": 54,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "usage",
+      "trained": {
+        "beta": [
+          -0.5123439189853244,
+          0.6493959216321179,
+          -0.0023528023151998738
+        ],
+        "rows": 110,
+        "games": 55,
+        "days": 20,
+        "wins": 51,
+        "losses": 59,
+        "eligible": true,
+        "missing": []
+      },
+      "matchedCalibration": {
+        "beta": [
+          -0.5123376277258191,
+          0.6494015543988498
+        ],
+        "rows": 110,
+        "games": 55,
+        "days": 20,
+        "wins": 51,
+        "losses": 59,
+        "eligible": true,
+        "missing": []
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "injury",
+      "trained": {
+        "rows": 11,
+        "games": 6,
+        "days": 6,
+        "wins": 7,
+        "losses": 4,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 11,
+        "games": 6,
+        "days": 6,
+        "wins": 7,
+        "losses": 4,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NBA",
+      "family": "scoring",
+      "strategy": "combined",
+      "trained": {
+        "rows": 5,
+        "games": 2,
+        "days": 2,
+        "wins": 5,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 5,
+        "games": 2,
+        "days": 2,
+        "wins": 5,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "calibration",
+      "trained": {
+        "rows": 25,
+        "games": 16,
+        "days": 11,
+        "wins": 16,
+        "losses": 9,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 25,
+        "games": 16,
+        "days": 11,
+        "wins": 16,
+        "losses": 9,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "workload",
+      "trained": {
+        "rows": 19,
+        "games": 13,
+        "days": 10,
+        "wins": 12,
+        "losses": 7,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 19,
+        "games": 13,
+        "days": 10,
+        "wins": 12,
+        "losses": 7,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "defense",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "pace",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "usage",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "injury",
+      "trained": {
+        "rows": 11,
+        "games": 9,
+        "days": 7,
+        "wins": 8,
+        "losses": 3,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 11,
+        "games": 9,
+        "days": 7,
+        "wins": 8,
+        "losses": 3,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "counts",
+      "strategy": "combined",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "calibration",
+      "trained": {
+        "rows": 20,
+        "games": 9,
+        "days": 8,
+        "wins": 8,
+        "losses": 12,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 20,
+        "games": 9,
+        "days": 8,
+        "wins": 8,
+        "losses": 12,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "workload",
+      "trained": {
+        "rows": 17,
+        "games": 6,
+        "days": 6,
+        "wins": 8,
+        "losses": 9,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 17,
+        "games": 6,
+        "days": 6,
+        "wins": 8,
+        "losses": 9,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "defense",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "pace",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "usage",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "injury",
+      "trained": {
+        "rows": 18,
+        "games": 8,
+        "days": 7,
+        "wins": 7,
+        "losses": 11,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 18,
+        "games": 8,
+        "days": 7,
+        "wins": 7,
+        "losses": 11,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "longest",
+      "strategy": "combined",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "calibration",
+      "trained": {
+        "rows": 52,
+        "games": 23,
+        "days": 11,
+        "wins": 25,
+        "losses": 27,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 52,
+        "games": 23,
+        "days": 11,
+        "wins": 25,
+        "losses": 27,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "workload",
+      "trained": {
+        "rows": 14,
+        "games": 10,
+        "days": 7,
+        "wins": 6,
+        "losses": 8,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 14,
+        "games": 10,
+        "days": 7,
+        "wins": 6,
+        "losses": 8,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "defense",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "pace",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "usage",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "injury",
+      "trained": {
+        "rows": 35,
+        "games": 19,
+        "days": 11,
+        "wins": 16,
+        "losses": 19,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 35,
+        "games": 19,
+        "days": 11,
+        "wins": 16,
+        "losses": 19,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "scoring",
+      "strategy": "combined",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "calibration",
+      "trained": {
+        "rows": 10,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 10,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 10,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 10,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "workload",
+      "trained": {
+        "rows": 10,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 10,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 10,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 10,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "defense",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "pace",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "usage",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "injury",
+      "trained": {
+        "rows": 8,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 8,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 8,
+        "games": 6,
+        "days": 6,
+        "wins": 0,
+        "losses": 8,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "touchdowns",
+      "strategy": "combined",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "calibration",
+      "trained": {
+        "rows": 68,
+        "games": 20,
+        "days": 11,
+        "wins": 28,
+        "losses": 40,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 68,
+        "games": 20,
+        "days": 11,
+        "wins": 28,
+        "losses": 40,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "workload",
+      "trained": {
+        "rows": 44,
+        "games": 16,
+        "days": 11,
+        "wins": 19,
+        "losses": 25,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 44,
+        "games": 16,
+        "days": 11,
+        "wins": 19,
+        "losses": 25,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "defense",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "pace",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "usage",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "injury",
+      "trained": {
+        "rows": 56,
+        "games": 17,
+        "days": 10,
+        "wins": 26,
+        "losses": 30,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 56,
+        "games": 17,
+        "days": 10,
+        "wins": 26,
+        "losses": 30,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games"
+        ]
+      }
+    },
+    {
+      "league": "NFL",
+      "family": "yards",
+      "strategy": "combined",
+      "trained": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      },
+      "matchedCalibration": {
+        "rows": 0,
+        "games": 0,
+        "days": 0,
+        "wins": 0,
+        "losses": 0,
+        "eligible": false,
+        "missing": [
+          "100 feature-complete selections",
+          "30 distinct games",
+          "five dates",
+          "20 wins and 20 losses"
+        ]
+      }
+    }
+  ],
+  "policy": "Fixed coefficients and matched calibration controls. Frozen source features only. No retraining, outcome-based threshold changes or automatic live-model promotion during the evaluation window.",
+  "sourceAuditsSha256": "b3dce278b33847e19b5cb8fd160b1a452de956dc3370dc894bb5b70755eb25f9"
+}

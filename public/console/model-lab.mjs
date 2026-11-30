@@ -55,7 +55,7 @@ function summary(pairs){
  const losses=[...groups.values()].map(group=>({candidate:mean(group.map(p=>score(p,p.probability))),active:mean(group.map(p=>score(p,p.row.scoringProbability)))}));
  return {selections:pairs.length,games:groups.size,candidateBrier:mean(losses.map(p=>p.candidate)),activeBrier:mean(losses.map(p=>p.active)),difference:mean(losses.map(p=>p.candidate-p.active)),logLoss:mean([...groups.values()].map(group=>mean(group.map(p=>{const probability=clamp(p.probability);return -Math.log(p.row.outcome==='win'?probability:1-probability);}))))};
 }
-export function modelLab(audits,{holdoutFrom = null} = {}){
+function auditRows(audits){
  const earliest=new Map(),conflicts=new Set();
  for(const audit of audits)for(const raw of audit.results||[]){
   const row={...raw,day:audit.day},id=identity(row),previous=earliest.get(id);
@@ -63,6 +63,38 @@ export function modelLab(audits,{holdoutFrom = null} = {}){
   if(!previous||Date.parse(row.frozenAt)<Date.parse(previous.frozenAt))earliest.set(id,row);
  }
  const rows=[...earliest].filter(([id])=>!conflicts.has(id)).map(([,r])=>r).filter(r=>['win','loss'].includes(r.outcome)&&finite(r.scoringProbability)&&finite(r.brier)).sort((a,b)=>a.day.localeCompare(b.day)||a.frozenAt.localeCompare(b.frozenAt));
+ return {rows,conflicts};
+}
+export function freezeResearchModels(audits,{version,cutoff,evaluationFrom,evaluationThrough,createdAt=new Date().toISOString()}){
+ const boundary=Date.parse(cutoff),created=Date.parse(createdAt);
+ if(!version||!Number.isFinite(boundary)||!Number.isFinite(created)||created>=boundary||!/^\d{4}-\d{2}-\d{2}$/.test(evaluationFrom||'')||!/^\d{4}-\d{2}-\d{2}$/.test(evaluationThrough||'')||evaluationThrough<evaluationFrom)throw Error('A version, pre-evaluation creation time, cutoff and ordered evaluation dates are required.');
+ const {rows}=auditRows(audits),train=rows.filter(r=>r.day<evaluationFrom&&Date.parse(r.frozenAt)<created&&Date.parse(r.outcomeObservedAt)<created&&Date.parse(r.outcomeObservedAt)>Date.parse(r.frozenAt)&&!r.researchCandidates?.reconstruction&&!r.pregameContext?.reconstruction);
+ const fits=[];
+ for(const league of ['NBA','NFL'])for(const group of [...new Set(train.filter(r=>r.league===league).map(family))]){
+  const cohort=train.filter(r=>r.league===league&&family(r)===group);
+  for(const strategy of ['calibration','workload','defense','pace','usage','injury','combined']){
+   const trained=fit(cohort,strategy),matchedCalibration=strategy==='calibration'?trained:fit(cohort.filter(r=>inputs(r,strategy)),'calibration');
+   fits.push({league,family:group,strategy,trained,matchedCalibration});
+  }
+ }
+ return {version,status:'prospective-research-only',createdAt,cutoff,evaluationFrom,evaluationThrough,training:{selections:train.length,games:new Set(train.map(unit)).size,dates:new Set(train.map(r=>r.day)).size,firstDate:train[0]?.day||null,lastDate:train.at(-1)?.day||null},sourceModelVersions:[...new Set(train.map(r=>r.modelVersion).filter(Boolean))].sort(),fits,policy:'Fixed coefficients and matched calibration controls. Frozen source features only. No retraining, outcome-based threshold changes or automatic live-model promotion during the evaluation window.'};
+}
+export function evaluateFrozenModels(audits,manifest){
+ if(manifest?.status!=='prospective-research-only'||!Array.isArray(manifest.fits))throw Error('A frozen prospective manifest is required.');
+ const {rows}=auditRows(audits),window=rows.filter(r=>r.day>=manifest.evaluationFrom&&r.day<=manifest.evaluationThrough);
+ const eligible=window.filter(r=>Date.parse(r.frozenAt)>=Date.parse(manifest.createdAt)&&Date.parse(r.outcomeObservedAt)>Date.parse(r.frozenAt)&&!r.researchCandidates?.reconstruction&&!r.pregameContext?.reconstruction&&(!manifest.sourceModelVersions.length||manifest.sourceModelVersions.includes(r.modelVersion)));
+ const variants=manifest.fits.filter(f=>f.trained.eligible).map(f=>{
+  const pairs=[];
+  for(const row of eligible.filter(r=>r.league===f.league&&family(r)===f.family)){
+   const probability=researchProbability(row,f.trained,f.strategy),calibrationProbability=researchProbability(row,f.matchedCalibration,'calibration');
+   if(finite(probability)&&finite(calibrationProbability))pairs.push({row,probability,calibrationProbability});
+  }
+  return {league:f.league,family:f.family,strategy:f.strategy,...summary(pairs),pairedCalibrationBrier:summary(pairs.map(p=>({...p,probability:p.calibrationProbability}))).candidateBrier};
+ });
+ return {version:manifest.version,status:'research-only',evaluationFrom:manifest.evaluationFrom,evaluationThrough:manifest.evaluationThrough,scoredSelections:eligible.length,excludedSelections:window.length-eligible.length,games:new Set(eligible.map(unit)).size,variants,method:'Scores fixed predeclared coefficients without fitting. Pushes and pending outcomes excluded from binary scores. Correlated selections are weighted equally by game. Missing candidate inputs are excluded from that paired comparison. No automatic promotion.'};
+}
+export function modelLab(audits,{holdoutFrom = null} = {}){
+ const {rows,conflicts}=auditRows(audits);
  const targets = holdoutFrom ? rows.filter(row => row.day >= holdoutFrom) : rows;
  const firstHoldoutCapture = targets.reduce((earliest,row) => Math.min(earliest, Date.parse(row.frozenAt)), Infinity);
  const calibrationFits = {},contextFits={};

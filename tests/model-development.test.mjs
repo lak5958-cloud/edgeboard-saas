@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {candidateForecasts,poissonForecast,archivedCandidates,replayCandidates} from '../lib/research-candidates.mjs';
-import {modelLab} from '../public/console/model-lab.mjs';
+import {modelLab,freezeResearchModels,evaluateFrozenModels} from '../public/console/model-lab.mjs';
 const q={eventID:'event',league:'NBA',playerID:'player',book:'draftkings',stat:'assists',side:'over',line:4.5,asOf:'2026-11-04T22:00:00Z'};
 const game={eventID:'event',league:'NBA',home:'BOS',away:'NY',start:'2026-11-05T00:00:00Z'};
 const now=new Date('2026-11-04T23:00:00Z');
@@ -119,4 +119,33 @@ test('reserved holdout outcomes cannot alter trained defense coefficients; missi
  const defense=before.variants.find(v=>v.id==='defense');assert(defense.selections>0);assert(Number.isFinite(defense.pairedCalibrationBrier));
  const blocked=modelLab(audits.map(a=>({...a,results:a.results.map(r=>({...r,outcomeObservedAt:'2027-01-01T00:00Z'}))})),{holdoutFrom:'2026-10-06'}).variants.find(v=>v.id==='defense');
  assert.equal(blocked.selections,0);assert(blocked.training.every(t=>t.verifiedBeforeForecast===0&&t.rows===0));
+});
+
+const prospectiveOptions={version:'test-v1',createdAt:'2026-10-06T12:00:00Z',cutoff:'2026-10-07T04:00:00Z',evaluationFrom:'2026-10-07',evaluationThrough:'2026-10-07'};
+const prospectiveAudits=()=>audit().map(a=>({...a,results:a.results.map(r=>({...r,modelVersion:'source-v1',researchCandidates:{features:{defenseAllowed:{ratio:r.athleteID==='0'?1.15:.95}}}}))}));
+test('prospective coefficients are frozen using only outcomes verified before manifest creation',()=>{
+ const all=prospectiveAudits(),before=freezeResearchModels(all,prospectiveOptions);
+ assert.equal(before.training.selections,160);
+ assert.equal(before.training.lastDate,'2026-10-05');
+ assert.deepEqual(freezeResearchModels(all.map(a=>a.day>='2026-10-06'?{...a,results:a.results.map(r=>({...r,outcome:r.outcome==='win'?'loss':'win'}))}:a),prospectiveOptions),before);
+ assert.throws(()=>freezeResearchModels(all,{...prospectiveOptions,createdAt:prospectiveOptions.cutoff}),/pre-evaluation/);
+});
+test('prospective scoring uses fixed coefficients and rejects revised model versions or retrospective features',()=>{
+ const all=prospectiveAudits(),manifest=freezeResearchModels(all,prospectiveOptions),copy=structuredClone(manifest);
+ const report=evaluateFrozenModels(all,manifest);
+ assert.equal(report.scoredSelections,32);
+ assert.equal(report.games,8);
+ assert(report.variants.find(v=>v.strategy==='defense').selections>0);
+ assert.deepEqual(manifest,copy);
+ const revised=all.map(a=>({...a,results:a.results.map(r=>({...r,modelVersion:'revised'}))}));
+ assert.equal(evaluateFrozenModels(revised,manifest).scoredSelections,0);
+ const reconstructed=all.map(a=>({...a,results:a.results.map(r=>({...r,researchCandidates:{...r.researchCandidates,reconstruction:{}}}))}));
+ assert.equal(evaluateFrozenModels(reconstructed,manifest).scoredSelections,0);
+});
+test('prospective paired comparisons exclude missing features without imputing them',()=>{
+ const all=prospectiveAudits(),manifest=freezeResearchModels(all,prospectiveOptions);
+ const missing=all.map(a=>a.day==='2026-10-07'?{...a,results:a.results.map(r=>({...r,researchCandidates:{}}))}:a);
+ const report=evaluateFrozenModels(missing,manifest);
+ assert.equal(report.variants.find(v=>v.strategy==='defense').selections,0);
+ assert.equal(report.variants.find(v=>v.strategy==='calibration').selections,32);
 });
