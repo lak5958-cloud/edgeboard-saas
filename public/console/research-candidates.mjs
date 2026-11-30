@@ -2,6 +2,7 @@ import {usableRows} from './prediction.mjs';
 import {readOpportunity,opportunityKind} from './opportunity.mjs';
 import {normalizeStat} from './insights.mjs';
 import {teamCode} from './rosters.mjs';
+import {allowanceTotal} from './allowance-total.mjs';
 
 export const CANDIDATE_VERSION='opportunity-context-count-v1';
 const number=x=>typeof x==='number'&&Number.isFinite(x);
@@ -72,7 +73,7 @@ export function candidateForecasts(q,sample,game,context={},now=new Date()){
   unique.set(id,old&&(old.conflict||signature(old)!==signature(r))?{conflict:true}:r);
  }
  const all=[...unique.values()].filter(r=>!r.conflict),opponentRows=all.filter(r=>teamCode(r.team,q.league)===opponent).sort((a,b)=>a.date.localeCompare(b.date)).slice(-10),stat=normalizeStat(q.stat);
- for(const [feature,read] of [['defenseAllowed',r=>r.allowed?.[stat]],['defensiveRating',r=>r.defensiveRating],['pace',r=>r.pace]]){
+ for(const [feature,read] of [['defenseAllowed',r=>allowanceTotal(r.allowed,stat)],['defensiveRating',r=>r.defensiveRating],['pace',r=>r.pace]]){
   const opponents=opponentRows.map(read).filter(nonnegative),league=all.map(read).filter(nonnegative),baseline=mean(league);
   if(opponents.length>=3&&league.length>=10&&baseline>0){
    result.features[feature]={ratio:mean(opponents)/baseline,mean:mean(opponents),baseline,games:opponents.length,unit:feature==='defensiveRating'?'points per 100 estimated possessions':feature==='pace'?'estimated possessions per 48 minutes':'team total per game'};
