@@ -1,5 +1,6 @@
 import {readDefensePreference,saveDefensePreference} from './market-visibility.mjs';
 import {bindNavigation,authDestination} from './navigation.mjs';
+import {bindAuthForm} from './auth-form.mjs';
 import {requestJson} from './request.mjs';
 import {replaceView,createRefreshTask,isEditing} from './refresh-view.mjs';
 import {gameMarketsView} from './game-markets-view.mjs';
@@ -12,7 +13,9 @@ const sources=urls=>[...new Set(urls||[])].filter(u=>{try{return new URL(u).prot
 async function api(route,body){return requestJson('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',7000)}
 function bindLeagues(){document.querySelectorAll('[data-league]').forEach(b=>b.onclick=()=>{if(league===b.dataset.league)return;revision++;league=b.dataset.league;marketFilters={eventID:'',playerKey:'',stat:'',side:'',search:'',limit:25};gameFilters={eventID:'',kind:'Moneyline',cursor:'0'};give=[];receive=[];players=[];currentTrade=null;render()})}
+let disposeAuth=null;
 function render(){
+ if(disposeAuth){disposeAuth();disposeAuth=null;}
  const path=location.pathname;$('#app').innerHTML=pageView(path,league,access);
  document.querySelectorAll('.topbar nav a').forEach(a=>{const active=new URL(a.href).pathname===path;a.classList.toggle('current',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if($('#livePurchase'))void bindLivePurchase();
@@ -255,7 +258,7 @@ const refreshVisible=createRefreshTask(async()=>{
 });
 setInterval(()=>void refreshVisible(),60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshVisible();});
-function bindAuth(){let signup=false;const set=value=>{signup=value;$('#authSubmit').textContent=value?'Create account →':'Sign in →';$('#signInTab').classList.toggle('active',!value);$('#signUpTab').classList.toggle('active',value);$('#signInTab').setAttribute('aria-pressed',String(!value));$('#signUpTab').setAttribute('aria-pressed',String(value));$('#password').autocomplete=value?'new-password':'current-password'};set(new URLSearchParams(location.search).get('mode')==='signup');$('#signInTab').onclick=()=>set(false);$('#signUpTab').onclick=()=>set(true);$('#authForm').onsubmit=async e=>{e.preventDefault();$('#authSubmit').disabled=true;try{const r=await api(signup?'auth/signup':'auth/login',{email:$('#email').value,password:$('#password').value});$('#authStatus').textContent=r.message;if(r.signedIn)location.href=authDestination(location.search);}catch(e){$('#authStatus').textContent=e.message}finally{$('#authSubmit').disabled=false}}}
+function bindAuth(){disposeAuth=bindAuthForm({root:$('#app'),request:api,search:location.search,destination:authDestination});}
 function bindResetPassword(){const button=$('#resetPassword');if(!button)return;button.onclick=async()=>{const email=$('#email')?.value?.trim();if(!email){$('#resetStatus').textContent='Enter your account email address above first.';$('#email')?.focus();return;}button.disabled=true;$('#resetStatus').textContent='Requesting a reset email…';try{const r=await api('auth/reset',{email});$('#resetStatus').textContent=r.message;}catch(error){$('#resetStatus').textContent=error.message;}finally{button.disabled=false;}};}
 function bindRecoveryCompletion(){
  const form=$('#recoveryForm');if(!form)return;

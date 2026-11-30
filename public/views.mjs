@@ -87,7 +87,8 @@ function helpPage(){return heading('Help','What are you trying to do?','Start wi
  <section id="accounts" class="card prose helpTopic">
   <h2>Accounts and access</h2>
   <details><summary>What can I use for free?</summary><p>You can compare trades and read daily picks without an account. A free account adds limited AI explanations and lets you save trade forecasts.</p></details>
-  <details><summary>How do I confirm my account?</summary><p>Create an account on the sign-in page. If EdgeBoard asks you to confirm your email, look for the confirmation link, including in spam, then come back and sign in. Check that you entered the right address.</p></details>
+  <details><summary>How do I confirm my account?</summary><p>Create an account once on the sign-in page. Check your inbox and spam folder for the confirmation link, open it, then return and choose Sign in. You do not need to create the account again. Check that you entered the right address.</p></details>
+  <details><summary>Why does signup say to wait before trying again?</summary><p>Confirmation emails have a short security cooldown. A repeat click can be blocked even after the first request succeeded. Check your inbox and spam folder first. The create-account button shows when another request is available; you can still choose Sign in after confirming. A separate email-service sending limit may require a longer wait.</p></details>
   <details><summary>Where do I redeem an access code?</summary><p>Sign in, open Account, enter your code under Have an access code?, then select Unlock Pro.</p></details>
   <a class="textLink" href="/account">Open your account →</a>
  </section>
