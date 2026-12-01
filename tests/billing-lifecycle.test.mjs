@@ -29,8 +29,8 @@ test('configuration verification uses a read-only price lookup and validates the
  finally{for(const key of Object.keys(old))if(old[key]===undefined)delete process.env[key];else process.env[key]=old[key];}
 }));
 
-test('sandbox Checkout opts out of the account default and retries under a new idempotency key',async t=>env(async()=>{
- const overrides={APP_URL:'https://example.org',STRIPE_WEBHOOK_SECRET:'whsec_synthetic',SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'synthetic'};
+for(const mode of ['test','live'])test(`${mode} Checkout uses standard payments and stable, mode-specific retry keys`,async t=>env(async()=>{
+ const overrides={STRIPE_SECRET_KEY:`rk_${mode}_synthetic`,STRIPE_LIVE_ENABLED:'true',APP_URL:'https://example.org',STRIPE_WEBHOOK_SECRET:'whsec_synthetic',SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'synthetic'};
  const old=Object.fromEntries(Object.keys(overrides).map(key=>[key,process.env[key]]));
  Object.assign(process.env,overrides);
  const attempts=[];
@@ -41,7 +41,7 @@ test('sandbox Checkout opts out of the account default and retries under a new i
    return Response.json([]);
   }
   if(url.pathname==='/v1/prices/price_synthetic'){
-   return Response.json({id:price,active:true,unit_amount:799,currency:'usd',livemode:false,recurring:{interval:'month',interval_count:1}});
+   return Response.json({id:price,active:true,unit_amount:799,currency:'usd',livemode:mode==='live',recurring:{interval:'month',interval_count:1}});
   }
   assert.equal(url.pathname,'/v1/checkout/sessions');
   assert.equal(options.method,'POST');
@@ -50,7 +50,7 @@ test('sandbox Checkout opts out of the account default and retries under a new i
   assert.equal(options.body.get('line_items[0][price]'),price);
   assert.equal(options.body.get('subscription_data[metadata][user_id]'),user);
   const key=options.headers['Idempotency-Key'];
-  assert(key.startsWith('edgeboard-checkout-standard-'));
+  assert(key.startsWith(`edgeboard-checkout-standard-v2-${mode}-`));
   attempts.push(key);
   return Response.json({id:'cs_test_synthetic'});
  });
@@ -62,4 +62,9 @@ test('sandbox Checkout opts out of the account default and retries under a new i
  }finally{
   for(const key of Object.keys(old))if(old[key]===undefined)delete process.env[key];else process.env[key]=old[key];
  }
+}));
+
+test('Stripe rejects unsafe error parameters without exposing upstream messages',async t=>env(async()=>{
+ t.mock.method(globalThis,'fetch',async()=>Response.json({error:{type:'invalid_request_error',param:'line_items[0][price]',message:'private provider text'}},{status:400}));
+ await assert.rejects(()=>stripe('checkout/sessions',{}),e=>e.message.includes('Parameter: line_items[0][price]')&&!e.message.includes('private provider'));
 }));
